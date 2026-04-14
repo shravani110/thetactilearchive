@@ -1,0 +1,21 @@
+{
+  "name": "The Archive",
+  "short_name": "Archive",
+  "description": "A modern heirloom for your thoughts.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#fffbff",
+  "theme_color": "#fffbff",
+  "icons": [
+    {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/c/ca/1x1.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/c/ca/1x1.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

@@ -1,0 +1,1061 @@
+ <!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+    <meta name="theme-color" content="#fffbff"/>
+    <meta name="apple-mobile-web-app-capable" content="yes"/>
+    <meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+    
+    <title>The Tactile Archive</title>
+    
+    <link rel="manifest" href="./manifest.json"/>
+    
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    
+    <style id="custom-appearance"></style>
+
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "background": "#fffbff",
+                        "surface-container-highest": "#ece8db",
+                        "outline-variant": "#bcb9ad",
+                        "secondary-container": "#f8dec1",
+                        "on-secondary-container": "#614f38",
+                        "surface-container": "#f7f3ea",
+                        "primary": "#645d58",
+                        "surface": "#fffbff",
+                        "on-surface-variant": "#66655a",
+                        "surface-container-low": "#fdf9f1",
+                        "on-primary": "#fff6f0",
+                        "secondary": "#74614a",
+                        "surface-container-lowest": "#ffffff",
+                        "on-surface": "#39382f",
+                        "error": "#a54731"
+                    },
+                    "fontFamily": {
+                        "headline": ["Newsreader", "serif"],
+                        "body": ["Plus Jakarta Sans", "sans-serif"],
+                        "label": ["Plus Jakarta Sans", "sans-serif"]
+                    }
+                },
+            },
+        }
+    </script>
+    <style>
+        .paper-texture {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; opacity: 0.04;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            background-color: #fffbff;
+        }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24; }
+        body { min-height: 100vh; background-color: #fffbff; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        .card-hover { transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); border: 1px solid transparent; }
+        .card-hover:hover { transform: translateY(-6px); box-shadow: 0 16px 40px rgba(57,56,47,0.08); background-color: #ece8db; }
+        
+        .fade-in { animation: fadeIn 0.4s ease-in-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* Sidebar transitions */
+        .drawer-open { transform: translateX(0); }
+        .drawer-closed { transform: translateX(-100%); }
+    </style>
+</head>
+
+<body class="font-body text-on-surface selection:bg-secondary-container pb-24 relative z-0">
+    <div class="paper-texture"></div>
+
+    <header class="w-full sticky top-0 z-40 backdrop-blur-md bg-[#fffbff]/80 transition-opacity duration-300 border-b border-outline-variant/5">
+        <div class="flex justify-between items-center w-full max-w-7xl mx-auto px-6 lg:px-12 py-4">
+            <div class="flex items-center gap-4">
+                <button id="btn-open-menu" class="text-primary p-2 rounded-full hover:bg-surface-container-high transition-all duration-300 active:scale-90 -ml-2">
+                    <span class="material-symbols-outlined">menu</span>
+                </button>
+                <h1 class="text-3xl font-headline italic tracking-tight text-on-surface">The Archive</h1>
+            </div>
+            <div class="flex items-center gap-3 md:gap-4">
+                <span id="global-header-time" class="font-headline italic text-sm text-on-surface-variant block md:hidden mt-0.5">--:--</span>
+                
+                <span id="global-header-full" class="font-headline italic text-lg text-on-surface-variant hidden md:block">Loading...</span>
+                
+                <button id="btn-open-settings" class="text-primary p-2 rounded-full hover:bg-surface-container-high transition-all duration-300 group active:scale-90 -mr-2">
+                    <span class="material-symbols-outlined group-hover:rotate-90 transition-transform duration-500">settings</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div id="modal-menu" class="fixed inset-0 z-[110] hidden bg-[#39382f]/40 backdrop-blur-sm transition-opacity duration-300 opacity-0">
+        <div id="menu-drawer" class="fixed top-0 left-0 w-80 h-full bg-surface-container-lowest shadow-2xl drawer-closed transition-transform duration-300 ease-in-out flex flex-col">
+            <div class="p-6 border-b border-outline-variant/10 flex justify-between items-center bg-[#fffbff]">
+                <h2 class="text-2xl font-headline italic text-on-surface">Menu</h2>
+                <button id="btn-close-menu" class="p-2 rounded-full hover:bg-surface-container-high transition-all text-on-surface-variant hover:text-primary">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            
+            <div class="p-6 flex-1 overflow-y-auto hide-scrollbar space-y-8 bg-[#fffbff]">
+                <div>
+                    <h3 class="font-bold text-[10px] uppercase tracking-widest text-secondary mb-3 pl-2">Navigation</h3>
+                    <div class="space-y-1">
+                        <button onclick="document.getElementById('nav-btn-journal').click(); document.getElementById('btn-close-menu').click();" class="w-full flex items-center gap-4 p-4 hover:bg-surface-container-high rounded-xl transition-colors text-left text-on-surface">
+                            <span class="material-symbols-outlined text-outline">auto_stories</span>
+                            <span class="font-medium text-sm">Journal Feed</span>
+                        </button>
+                        <button onclick="document.getElementById('nav-btn-calendar').click(); document.getElementById('btn-close-menu').click();" class="w-full flex items-center gap-4 p-4 hover:bg-surface-container-high rounded-xl transition-colors text-left text-on-surface">
+                            <span class="material-symbols-outlined text-outline">calendar_today</span>
+                            <span class="font-medium text-sm">Calendar</span>
+                        </button>
+                        <button onclick="document.getElementById('nav-btn-search').click(); document.getElementById('btn-close-menu').click();" class="w-full flex items-center gap-4 p-4 hover:bg-surface-container-high rounded-xl transition-colors text-left text-on-surface">
+                            <span class="material-symbols-outlined text-outline">search</span>
+                            <span class="font-medium text-sm">Search Memories</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="font-bold text-[10px] uppercase tracking-widest text-secondary mb-3 pl-2">Font Style</h3>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button id="btn-font-serif" class="p-3 border border-outline-variant/30 rounded-xl hover:bg-surface-container-high transition-all font-headline italic text-lg text-on-surface">
+                            Serif
+                        </button>
+                        <button id="btn-font-sans" class="p-3 border border-outline-variant/30 rounded-xl hover:bg-surface-container-high transition-all font-body text-sm font-medium text-on-surface">
+                            Sans
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="font-bold text-[10px] uppercase tracking-widest text-secondary mb-3 pl-2">Ink Color</h3>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button id="btn-color-charcoal" class="flex items-center gap-2 p-3 border border-outline-variant/30 rounded-xl hover:bg-surface-container-high transition-all text-sm font-medium text-on-surface">
+                            <div class="w-4 h-4 rounded-full bg-[#39382f]"></div> Charcoal
+                        </button>
+                        <button id="btn-color-navy" class="flex items-center gap-2 p-3 border border-outline-variant/30 rounded-xl hover:bg-surface-container-high transition-all text-sm font-medium text-on-surface">
+                            <div class="w-4 h-4 rounded-full bg-[#1e3a8a]"></div> Navy
+                        </button>
+                        <button id="btn-color-forest" class="flex items-center gap-2 p-3 border border-outline-variant/30 rounded-xl hover:bg-surface-container-high transition-all text-sm font-medium text-on-surface">
+                            <div class="w-4 h-4 rounded-full bg-[#14532d]"></div> Forest
+                        </button>
+                        <button id="btn-color-sepia" class="flex items-center gap-2 p-3 border border-outline-variant/30 rounded-xl hover:bg-surface-container-high transition-all text-sm font-medium text-on-surface">
+                            <div class="w-4 h-4 rounded-full bg-[#5c4033]"></div> Sepia
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-settings" class="fixed inset-0 z-[100] hidden bg-[#39382f]/40 backdrop-blur-sm opacity-0 transition-opacity duration-300 flex items-center justify-center p-4 md:p-6">
+        <div class="bg-surface-container-highest w-full max-w-md rounded-3xl p-6 md:p-8 shadow-2xl transform scale-95 transition-transform duration-300 overflow-y-auto max-h-[90vh] hide-scrollbar" id="settings-content">
+            <div class="flex justify-between items-center mb-8 sticky top-0 bg-surface-container-highest z-10 pb-2">
+                <h2 class="text-3xl font-headline italic text-on-surface">Settings</h2>
+                <button id="btn-close-settings" class="text-on-surface-variant hover:text-primary transition-colors p-2 rounded-full hover:bg-surface-container-lowest"><span class="material-symbols-outlined">close</span></button>
+            </div>
+            
+            <div class="space-y-8 font-body text-on-surface">
+                
+                <div>
+                    <h3 class="font-bold text-[10px] uppercase tracking-widest text-secondary mb-3 pl-2">Account</h3>
+                    
+                    <div id="account-logged-out" class="p-5 bg-surface-container-lowest rounded-2xl border border-outline-variant/10 shadow-sm text-center">
+                        <span class="material-symbols-outlined text-4xl text-outline-variant mb-2">cloud_off</span>
+                        <p class="text-sm text-on-surface-variant mb-4">Sign in to securely identify your local archive.</p>
+                        <button id="btn-login" class="w-full bg-primary text-on-primary py-2.5 rounded-xl font-medium tracking-wide hover:opacity-90 transition-all active:scale-95 shadow-sm">Sign In</button>
+                    </div>
+
+                    <div id="account-logged-in" class="hidden p-5 bg-surface-container-lowest rounded-2xl border border-outline-variant/10 shadow-sm flex items-center justify-between">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 bg-secondary-container text-on-secondary-container rounded-full flex items-center justify-center font-headline italic text-2xl shadow-inner">
+                                <span id="account-avatar-letter">A</span>
+                            </div>
+                            <div>
+                                <p id="account-user-name" class="font-headline italic text-xl text-on-surface">User</p>
+                                <p class="text-[10px] text-outline uppercase tracking-widest font-label mt-0.5">Archivist</p>
+                            </div>
+                        </div>
+                        <button id="btn-logout" class="p-2 text-outline hover:text-error transition-colors rounded-full hover:bg-error/10 active:scale-90" title="Sign Out">
+                            <span class="material-symbols-outlined">logout</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="font-bold text-[10px] uppercase tracking-widest text-secondary mb-3 pl-2">Support & Info</h3>
+                    <div class="space-y-2">
+                        <button onclick="alert('The Tactile Archive v2.0\n\nA modern heirloom for your thoughts.\nDesigned with focus and privacy in mind.')" class="w-full flex items-center gap-4 p-4 bg-surface-container-lowest hover:bg-surface-container-low rounded-2xl border border-outline-variant/10 transition-colors active:scale-95 shadow-sm text-on-surface">
+                            <span class="material-symbols-outlined text-outline">info</span>
+                            <span class="font-medium text-sm flex-1 text-left">About</span>
+                            <span class="material-symbols-outlined text-outline-variant text-sm">chevron_right</span>
+                        </button>
+                        <button onclick="alert('Need Help? Email us at support@tactilearchive.com')" class="w-full flex items-center gap-4 p-4 bg-surface-container-lowest hover:bg-surface-container-low rounded-2xl border border-outline-variant/10 transition-colors active:scale-95 shadow-sm text-on-surface">
+                            <span class="material-symbols-outlined text-outline">help</span>
+                            <span class="font-medium text-sm flex-1 text-left">Help & FAQ</span>
+                            <span class="material-symbols-outlined text-outline-variant text-sm">chevron_right</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="font-bold text-[10px] uppercase tracking-widest text-secondary mb-3 pl-2">Data Management</h3>
+                    <div class="space-y-2">
+                        <button id="btn-export-data" class="w-full flex items-center justify-between p-4 bg-surface-container-lowest hover:bg-surface-container-low rounded-2xl border border-outline-variant/10 transition-colors active:scale-95 shadow-sm text-primary">
+                            <span class="font-medium text-sm">Export Archive (.json)</span>
+                            <span class="material-symbols-outlined text-outline text-[20px]">download</span>
+                        </button>
+                        <button id="btn-import-data" class="w-full flex items-center justify-between p-4 bg-surface-container-lowest hover:bg-surface-container-low rounded-2xl border border-outline-variant/10 transition-colors active:scale-95 shadow-sm text-primary">
+                            <span class="font-medium text-sm">Restore from Backup</span>
+                            <span class="material-symbols-outlined text-outline text-[20px]">upload</span>
+                        </button>
+                        <input type="file" id="import-file-input" accept=".json" class="hidden">
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="font-bold text-[10px] uppercase tracking-widest text-error mb-3 pl-2">Danger Zone</h3>
+                    <button id="btn-clear-data" class="w-full flex items-center justify-between p-4 bg-[#fcf2ea] hover:bg-[#f8dec1] rounded-2xl border border-error/20 text-error transition-colors active:scale-95 shadow-sm">
+                        <span class="font-medium text-sm">Erase All Memories</span>
+                        <span class="material-symbols-outlined text-[20px]">delete_forever</span>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div id="view-feed" class="fade-in block w-full">
+        <main class="relative z-10 w-full max-w-7xl mx-auto px-6 lg:px-12 pt-10 pb-32">
+            <div class="mb-12">
+                <p class="font-headline text-on-surface-variant italic text-xl">Current Collection</p>
+                <h2 id="feed-hero-month" class="font-headline text-5xl md:text-7xl lg:text-[6rem] text-on-surface -mt-2 leading-none font-extralight tracking-tight">Loading Date...</h2>
+            </div>
+            <div id="journal-entries-grid" class="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 lg:gap-10 items-start w-full"></div>
+        </main>
+    </div>
+
+    <div id="view-calendar" class="fade-in hidden w-full">
+        <main class="w-full max-w-7xl mx-auto px-6 lg:px-12 pt-10 pb-32">
+            <div class="flex flex-col lg:flex-row gap-12 lg:gap-20 items-start">
+                <section class="flex-1 w-full max-w-3xl">
+                    <div class="mb-8 flex justify-between items-end">
+                        <div>
+                            <h2 class="font-headline text-5xl lg:text-7xl text-on-surface">Calendar</h2>
+                            <p class="text-on-surface-variant font-label tracking-wide uppercase text-sm mt-3">Reflections curated by date</p>
+                        </div>
+                    </div>
+                    <div id="calendar-grid" class="grid grid-cols-7 gap-y-6 gap-x-2 lg:gap-y-10 text-center bg-surface-container-low rounded-2xl p-8 lg:p-12 shadow-sm border border-outline-variant/10">
+                        </div>
+                </section>
+                <aside class="w-full lg:w-[420px] pt-4 lg:pt-32 sticky top-32">
+                    <div id="calendar-preview" class="relative bg-surface-container-high rounded-2xl p-8 lg:p-10 shadow-[0px_12px_32px_rgba(57,56,47,0.06)] border border-outline-variant/5 transition-all duration-500">
+                        <div class="mb-6">
+                            <span class="font-label text-[10px] uppercase tracking-widest text-secondary font-bold">Preview</span>
+                            <h3 class="font-headline italic text-4xl mt-3 text-on-surface">Choose a date</h3>
+                        </div>
+                        <p class="font-body text-base leading-relaxed text-on-surface-variant">Tap a date with a dot or heart on the calendar to preview your journal entry here.</p>
+                    </div>
+                </aside>
+            </div>
+        </main>
+    </div>
+
+    <div id="view-search" class="fade-in hidden w-full">
+        <main class="w-full max-w-5xl mx-auto mt-8 px-6 lg:px-12 relative z-10 pb-32">
+            <div class="mb-16">
+                <div class="relative group">
+                    <div class="absolute inset-y-0 left-6 flex items-center pointer-events-none text-on-surface-variant">
+                        <span class="material-symbols-outlined text-2xl">search</span>
+                    </div>
+                    <input id="search-input" class="w-full bg-surface-container-low border border-outline-variant/20 focus:ring-0 focus:border-primary focus:shadow-md transition-all duration-300 pl-16 pr-6 py-6 rounded-2xl text-2xl font-headline italic placeholder:text-on-surface-variant/50 outline-none hover:bg-surface-container-highest" placeholder="Search past thoughts..." type="text"/>
+                </div>
+            </div>
+            <section class="mb-12">
+                <div class="flex items-baseline justify-between mb-8">
+                    <h2 class="text-4xl lg:text-5xl font-headline font-bold text-on-surface">Search Results</h2>
+                </div>
+                <div id="search-results-container" class="space-y-6">
+                    <p class="font-headline italic text-xl text-on-surface-variant">Begin typing to uncover past entries...</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="view-compose" class="fixed inset-0 z-50 bg-[#fffbff] hidden overflow-y-auto fade-in">
+        <div class="paper-texture"></div>
+        <header class="w-full sticky top-0 z-50 flex justify-between items-center px-6 lg:px-12 py-4 backdrop-blur-md bg-[#fffbff]/80 max-w-7xl mx-auto border-b border-outline-variant/5">
+            <div class="flex items-center gap-4">
+                <button id="btn-close-compose" class="text-primary p-2 rounded-full hover:bg-surface-container-high transition-all duration-300 active:scale-90 -ml-2">
+                    <span class="material-symbols-outlined text-2xl">close</span>
+                </button>
+                <span id="draft-time" class="font-headline italic text-lg tracking-tight text-on-surface-variant hidden md:block">Draft saved at --:--</span>
+            </div>
+            <div class="flex items-center gap-6">
+                <button id="btn-save-entry" class="bg-primary px-8 py-3 rounded-xl text-on-primary font-medium tracking-wide hover:opacity-90 transition-all duration-300 shadow-md active:scale-95 text-lg">
+                    Save Entry
+                </button>
+            </div>
+        </header>
+
+        <main class="w-full max-w-5xl mx-auto px-6 lg:px-12 pt-12 pb-40 relative">
+            <article class="space-y-8">
+                <header class="mb-10">
+                    <div class="flex flex-col gap-3 mb-8">
+                        <span id="compose-live-date" class="font-headline italic text-secondary text-2xl">Loading date...</span>
+                        <input id="entry-title" class="w-full bg-transparent border-none focus:ring-0 font-headline text-5xl md:text-7xl lg:text-[5.5rem] text-on-surface placeholder:text-outline-variant/30 p-0 leading-tight outline-none" placeholder="Title of this moment..." type="text"/>
+                    </div>
+                    <div class="flex flex-wrap gap-4">
+                        <button id="btn-get-location" class="flex items-center gap-2 bg-surface-container-highest px-6 py-2.5 rounded-full text-on-surface-variant text-sm font-label hover:bg-secondary-container transition-all duration-300 shadow-sm active:scale-95">
+                            <span class="material-symbols-outlined text-[20px]">location_on</span>
+                            <span id="location-text">Add Location</span>
+                        </button>
+                        <button id="btn-toggle-special" class="flex items-center gap-2 border border-outline-variant/20 bg-transparent px-6 py-2.5 rounded-full text-on-surface-variant text-sm hover:bg-surface-container-high transition-all duration-300 active:scale-95">
+                            <span class="material-symbols-outlined text-[20px] transition-colors">favorite</span>
+                            <span>Mark as Special</span>
+                        </button>
+                    </div>
+                </header>
+                <section>
+                    <input type="file" id="image-upload-input" accept="image/*" class="hidden">
+                    <div id="image-preview-container" class="hidden relative mb-10 group">
+                        <img id="image-preview-element" src="" class="w-full max-h-[600px] object-cover rounded-3xl shadow-sm border border-outline-variant/10" alt="Draft Image">
+                        <button id="btn-remove-image" class="absolute top-6 right-6 bg-surface-container-lowest/80 backdrop-blur-md p-3 rounded-full text-on-surface hover:text-error transition-all shadow-lg active:scale-90">
+                            <span class="material-symbols-outlined text-2xl">close</span>
+                        </button>
+                    </div>
+                    <textarea id="entry-body" class="w-full min-h-[500px] bg-transparent border-none focus:ring-0 font-headline italic text-3xl md:text-4xl lg:text-5xl text-on-surface leading-normal placeholder:text-outline-variant/20 p-0 resize-none hide-scrollbar outline-none" placeholder="Begin your entry here..."></textarea>
+                </section>
+            </article>
+
+            <div class="fixed bottom-10 left-1/2 -translate-x-1/2 z-50">
+                <nav class="bg-surface-container-lowest shadow-[0px_12px_40px_rgba(57,56,47,0.1)] rounded-full px-8 py-3 flex items-center gap-4 border border-outline-variant/10">
+                    <button id="btn-trigger-upload" class="flex flex-col items-center gap-1 group px-5 py-2 rounded-xl hover:bg-surface-container-high transition-all duration-300 active:scale-90">
+                        <span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors text-2xl">image</span>
+                        <span class="font-label text-[10px] font-bold uppercase tracking-widest text-on-surface-variant group-hover:text-primary">Photo</span>
+                    </button>
+                </nav>
+            </div>
+        </main>
+    </div>
+
+    <div id="modal-read-entry" class="fixed inset-0 z-[60] hidden bg-surface opacity-0 transition-opacity duration-300 overflow-y-auto pb-32">
+        <div class="paper-texture"></div>
+        <header class="w-full sticky top-0 z-50 flex justify-between items-center px-6 lg:px-12 py-4 backdrop-blur-md bg-[#fffbff]/80 max-w-7xl mx-auto border-b border-outline-variant/5">
+            <button id="btn-close-read" class="text-primary p-3 rounded-full hover:bg-surface-container-high transition-all duration-300 active:scale-90 shadow-sm border border-outline-variant/10 -ml-2">
+                <span class="material-symbols-outlined text-3xl">arrow_back</span>
+            </button>
+            <button id="btn-delete-entry" class="text-error p-3 rounded-full hover:bg-error/10 transition-all duration-300 active:scale-90 -mr-2" title="Delete Entry">
+                <span class="material-symbols-outlined text-2xl">delete</span>
+            </button>
+        </header>
+        <main class="w-full max-w-5xl mx-auto px-6 lg:px-12 pt-10">
+            <div class="mb-12">
+                <div class="flex items-center gap-4 mb-6">
+                    <span id="read-date" class="font-label text-sm uppercase tracking-widest text-secondary font-bold">...</span>
+                    <span id="read-special-badge" class="hidden material-symbols-outlined text-error text-lg" style="font-variation-settings: 'FILL' 1;">favorite</span>
+                </div>
+                <h1 id="read-title" class="font-headline text-5xl md:text-7xl lg:text-[6rem] italic text-on-surface mt-2 mb-8 leading-tight tracking-tight">...</h1>
+                <div id="read-tags" class="flex flex-wrap gap-3 mb-12"></div>
+            </div>
+            
+            <img id="read-image" src="" class="hidden w-full max-h-[600px] object-cover rounded-3xl shadow-lg mb-16 border border-outline-variant/10" alt="Entry Photo">
+            
+            <div id="read-content" class="font-body text-2xl md:text-3xl text-on-surface leading-loose whitespace-pre-wrap">...</div>
+        </main>
+    </div>
+
+    <div class="fixed inset-x-0 bottom-28 z-40 pointer-events-none flex justify-end w-full max-w-7xl mx-auto px-6 lg:px-12">
+        <button id="global-fab-compose" class="pointer-events-auto group flex flex-col items-center cursor-pointer -mr-2">
+            <div class="bg-secondary text-on-primary w-16 h-24 rounded-b-2xl shadow-[0px_16px_40px_rgba(116,97,74,0.3)] flex items-center justify-center transition-all duration-300 hover:h-28 hover:bg-[#8a7559] active:scale-95 group-hover:-translate-y-2">
+                <span class="material-symbols-outlined text-4xl mb-4 group-hover:rotate-90 transition-transform duration-500">add</span>
+            </div>
+        </button>
+    </div>
+
+    <nav id="global-bottom-nav" class="fixed bottom-0 left-0 w-full z-40 backdrop-blur-[20px] bg-[#fffbff]/90 shadow-[0px_-12px_40px_rgba(57,56,47,0.08)] border-t border-outline-variant/10">
+        <div class="flex justify-around items-center px-6 py-3 pb-safe max-w-xl mx-auto">
+            <button id="nav-btn-journal" class="nav-btn flex flex-col items-center justify-center text-primary font-bold scale-100 px-8 py-3 rounded-2xl active:scale-90 transition-all duration-300 hover:bg-surface-container-high">
+                <span class="material-symbols-outlined text-2xl" style="font-variation-settings: 'FILL' 1;">auto_stories</span>
+                <span class="font-label text-[12px] uppercase tracking-widest mt-1">Journal</span>
+            </button>
+            <button id="nav-btn-calendar" class="nav-btn flex flex-col items-center justify-center text-on-surface-variant scale-95 px-8 py-3 rounded-2xl active:scale-90 transition-all duration-300 hover:bg-surface-container-high hover:text-primary">
+                <span class="material-symbols-outlined text-2xl">calendar_today</span>
+                <span class="font-label text-[12px] uppercase tracking-widest mt-1">Calendar</span>
+            </button>
+            <button id="nav-btn-search" class="nav-btn flex flex-col items-center justify-center text-on-surface-variant scale-95 px-8 py-3 rounded-2xl active:scale-90 transition-all duration-300 hover:bg-surface-container-high hover:text-primary">
+                <span class="material-symbols-outlined text-2xl">search</span>
+                <span class="font-label text-[12px] uppercase tracking-widest mt-1">Search</span>
+            </button>
+        </div>
+    </nav>
+
+    <script>
+        // CACHE BREAKER
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.getRegistrations().then(function(registrations) {
+                for(let registration of registrations) { registration.unregister(); }
+            });
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            
+            const lsKey = 'tactile_archive_entries';
+            const prefKey = 'tactile_archive_prefs';
+            const userKey = 'tactile_archive_user';
+            
+            let diaryEntries = [];
+            let appPrefs = { font: 'serif', color: 'charcoal' };
+            let currentUser = null;
+            
+            let isCurrentEntrySpecial = false;
+            let currentAttachedImage = null;
+            let currentViewingId = null;
+
+            // Load Data & Clean
+            try { 
+                diaryEntries = JSON.parse(localStorage.getItem(lsKey)) || []; 
+                let needsSave = false;
+                diaryEntries = diaryEntries.map(e => {
+                    if (e.location && (e.location.toLowerCase().includes("denied") || e.location.toLowerCase().includes("error") || e.location.toLowerCase().includes("unsupported") || e.location.toLowerCase() === "location")) {
+                        e.location = ""; needsSave = true;
+                    }
+                    return e;
+                });
+                if(needsSave) localStorage.setItem(lsKey, JSON.stringify(diaryEntries));
+            } catch (e) { diaryEntries = []; }
+
+            try {
+                const savedPrefs = JSON.parse(localStorage.getItem(prefKey));
+                if(savedPrefs) appPrefs = { ...appPrefs, ...savedPrefs };
+            } catch (e) {}
+
+            try { currentUser = localStorage.getItem(userKey); } catch (e) {}
+
+            // Time Formatter Function
+            function formatTime(d) {
+                let h = d.getHours();
+                let m = d.getMinutes().toString().padStart(2, '0');
+                let ampm = h >= 12 ? 'PM' : 'AM';
+                h = h % 12 || 12;
+                return `${h}:${m} ${ampm}`;
+            }
+
+            // Apply Typography
+            function applyAppearance() {
+                let css = '';
+                if (appPrefs.font === 'sans') {
+                    css += `h1, h2, h3, h4, .font-headline, input, textarea { font-family: 'Plus Jakarta Sans', sans-serif !important; font-style: normal !important; } #btn-font-sans { border-color: #645d58; background-color: #ece8db; } #btn-font-serif { border-color: transparent; background-color: transparent; }`;
+                } else {
+                    css += `#btn-font-serif { border-color: #645d58; background-color: #ece8db; } #btn-font-sans { border-color: transparent; background-color: transparent; }`;
+                }
+
+                let inkHex = '#39382f'; 
+                if(appPrefs.color === 'navy') inkHex = '#1e3a8a';
+                if(appPrefs.color === 'forest') inkHex = '#14532d';
+                if(appPrefs.color === 'sepia') inkHex = '#5c4033';
+                
+                if (appPrefs.color !== 'charcoal') {
+                    css += `body, .text-on-surface, .text-primary, h1, h2, h3, h4 { color: ${inkHex} !important; } input::placeholder, textarea::placeholder { color: ${inkHex}80 !important; }`;
+                }
+
+                document.querySelectorAll('[id^="btn-color-"]').forEach(btn => {
+                    btn.style.borderColor = 'transparent'; btn.style.backgroundColor = 'transparent';
+                });
+                const activeColorBtn = document.getElementById(`btn-color-${appPrefs.color}`);
+                if(activeColorBtn) {
+                    activeColorBtn.style.borderColor = '#645d58'; activeColorBtn.style.backgroundColor = '#ece8db';
+                }
+
+                document.getElementById('custom-appearance').innerHTML = css;
+                localStorage.setItem(prefKey, JSON.stringify(appPrefs));
+            }
+            applyAppearance();
+
+            // Account UI Updates
+            function updateAccountUI() {
+                const loggedOutDiv = document.getElementById('account-logged-out');
+                const loggedInDiv = document.getElementById('account-logged-in');
+                
+                if(currentUser) {
+                    loggedOutDiv.classList.add('hidden');
+                    loggedInDiv.classList.remove('hidden');
+                    document.getElementById('account-user-name').textContent = currentUser;
+                    document.getElementById('account-avatar-letter').textContent = currentUser.charAt(0).toUpperCase();
+                } else {
+                    loggedOutDiv.classList.remove('hidden');
+                    loggedInDiv.classList.add('hidden');
+                }
+            }
+            updateAccountUI();
+
+            document.getElementById('btn-login').addEventListener('click', () => {
+                const name = prompt("Enter your name to sign in:", "Archivist");
+                if (name && name.trim() !== "") {
+                    currentUser = name.trim();
+                    localStorage.setItem(userKey, currentUser);
+                    updateAccountUI();
+                }
+            });
+
+            document.getElementById('btn-logout').addEventListener('click', () => {
+                if(confirm("Sign out of The Archive?")) {
+                    currentUser = null;
+                    localStorage.removeItem(userKey);
+                    updateAccountUI();
+                }
+            });
+
+            // Sidebar Menu
+            const modalMenu = document.getElementById('modal-menu');
+            const menuDrawer = document.getElementById('menu-drawer');
+
+            document.getElementById('btn-open-menu').addEventListener('click', () => {
+                modalMenu.classList.remove('hidden');
+                setTimeout(() => {
+                    modalMenu.classList.remove('opacity-0');
+                    menuDrawer.classList.remove('drawer-closed');
+                    menuDrawer.classList.add('drawer-open');
+                }, 10);
+            });
+
+            document.getElementById('btn-close-menu').addEventListener('click', () => {
+                menuDrawer.classList.remove('drawer-open');
+                menuDrawer.classList.add('drawer-closed');
+                modalMenu.classList.add('opacity-0');
+                setTimeout(() => modalMenu.classList.add('hidden'), 300);
+            });
+
+            modalMenu.addEventListener('click', (e) => {
+                if(e.target === modalMenu) document.getElementById('btn-close-menu').click();
+            });
+
+            document.getElementById('btn-font-serif').addEventListener('click', () => { appPrefs.font = 'serif'; applyAppearance(); });
+            document.getElementById('btn-font-sans').addEventListener('click', () => { appPrefs.font = 'sans'; applyAppearance(); });
+            document.getElementById('btn-color-charcoal').addEventListener('click', () => { appPrefs.color = 'charcoal'; applyAppearance(); });
+            document.getElementById('btn-color-navy').addEventListener('click', () => { appPrefs.color = 'navy'; applyAppearance(); });
+            document.getElementById('btn-color-forest').addEventListener('click', () => { appPrefs.color = 'forest'; applyAppearance(); });
+            document.getElementById('btn-color-sepia').addEventListener('click', () => { appPrefs.color = 'sepia'; applyAppearance(); });
+
+            // View Switching
+            const views = {
+                journal: document.getElementById('view-feed'),
+                calendar: document.getElementById('view-calendar'),
+                search: document.getElementById('view-search')
+            };
+            const navBtns = {
+                journal: document.getElementById('nav-btn-journal'),
+                calendar: document.getElementById('nav-btn-calendar'),
+                search: document.getElementById('nav-btn-search')
+            };
+
+            function switchTab(tabName) {
+                Object.values(views).forEach(v => v.classList.add('hidden'));
+                Object.values(navBtns).forEach(btn => {
+                    btn.classList.remove('text-primary', 'font-bold', 'scale-100');
+                    btn.classList.add('text-on-surface-variant', 'scale-95');
+                    btn.querySelector('.material-symbols-outlined').style.fontVariationSettings = "'FILL' 0";
+                });
+
+                views[tabName].classList.remove('hidden');
+                const activeBtn = navBtns[tabName];
+                activeBtn.classList.add('text-primary', 'font-bold', 'scale-100');
+                activeBtn.classList.remove('text-on-surface-variant', 'scale-95');
+                activeBtn.querySelector('.material-symbols-outlined').style.fontVariationSettings = "'FILL' 1";
+
+                if (tabName === 'journal') renderFeed();
+                if (tabName === 'calendar') renderCalendar();
+            }
+
+            navBtns.journal.addEventListener('click', () => switchTab('journal'));
+            navBtns.calendar.addEventListener('click', () => switchTab('calendar'));
+            navBtns.search.addEventListener('click', () => switchTab('search'));
+
+            // Settings Modal
+            const modalSettings = document.getElementById('modal-settings');
+            const settingsContent = document.getElementById('settings-content');
+            
+            document.getElementById('btn-open-settings').addEventListener('click', () => {
+                modalSettings.classList.remove('hidden');
+                setTimeout(() => {
+                    modalSettings.classList.remove('opacity-0');
+                    settingsContent.classList.remove('scale-95');
+                }, 10);
+            });
+
+            document.getElementById('btn-close-settings').addEventListener('click', () => {
+                modalSettings.classList.add('opacity-0');
+                settingsContent.classList.add('scale-95');
+                setTimeout(() => modalSettings.classList.add('hidden'), 300);
+            });
+
+            document.getElementById('btn-clear-data').addEventListener('click', () => {
+                if(confirm("Are you sure you want to permanently erase all memories? This cannot be undone.")) {
+                    localStorage.removeItem(lsKey);
+                    diaryEntries = [];
+                    renderFeed();
+                    renderCalendar();
+                    document.getElementById('btn-close-settings').click();
+                }
+            });
+
+            // Import/Export
+            document.getElementById('btn-export-data').addEventListener('click', () => {
+                if(diaryEntries.length === 0) return alert("Archive is empty. Nothing to export.");
+                const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(diaryEntries, null, 2));
+                const downloadNode = document.createElement('a');
+                downloadNode.setAttribute("href", dataStr);
+                downloadNode.setAttribute("download", "tactile_archive_backup.json");
+                document.body.appendChild(downloadNode);
+                downloadNode.click();
+                downloadNode.remove();
+            });
+
+            const btnImportData = document.getElementById('btn-import-data');
+            const importFileInput = document.getElementById('import-file-input');
+            
+            btnImportData.addEventListener('click', () => { importFileInput.click(); });
+
+            importFileInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if(!file) return;
+                
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    try {
+                        const importedData = JSON.parse(event.target.result);
+                        if(Array.isArray(importedData)) {
+                            const existingIds = new Set(diaryEntries.map(e => e.id));
+                            let addedCount = 0;
+                            
+                            importedData.forEach(entry => {
+                                if(!existingIds.has(entry.id)) {
+                                    diaryEntries.push(entry);
+                                    addedCount++;
+                                }
+                            });
+                            
+                            diaryEntries.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+                            localStorage.setItem(lsKey, JSON.stringify(diaryEntries));
+                            
+                            alert(`Successfully restored ${addedCount} memories!`);
+                            renderFeed();
+                            renderCalendar();
+                            document.getElementById('btn-close-settings').click();
+                        } else { alert("Invalid backup file format."); }
+                    } catch(err) { alert("Error reading backup file."); }
+                };
+                reader.readAsText(file);
+                this.value = '';
+            });
+
+            // Compose Screen
+            const viewCompose = document.getElementById('view-compose');
+            const fabContainer = document.getElementById('global-fab-compose').parentElement;
+            
+            document.getElementById('global-fab-compose').addEventListener('click', () => {
+                viewCompose.classList.remove('hidden');
+                fabContainer.classList.add('hidden');
+                document.getElementById('global-bottom-nav').classList.add('hidden');
+                setTimeout(() => document.getElementById('entry-body').focus(), 100);
+            });
+
+            document.getElementById('btn-close-compose').addEventListener('click', () => {
+                viewCompose.classList.add('hidden');
+                fabContainer.classList.remove('hidden');
+                document.getElementById('global-bottom-nav').classList.remove('hidden');
+            });
+
+            document.getElementById('btn-toggle-special').addEventListener('click', function() {
+                isCurrentEntrySpecial = !isCurrentEntrySpecial;
+                const icon = this.querySelector('.material-symbols-outlined');
+                if (isCurrentEntrySpecial) {
+                    this.classList.add('bg-[#fcf2ea]', 'border-error/30', 'text-error');
+                    this.classList.remove('bg-transparent', 'border-outline-variant/20', 'text-on-surface-variant');
+                    icon.style.fontVariationSettings = "'FILL' 1";
+                } else {
+                    this.classList.remove('bg-[#fcf2ea]', 'border-error/30', 'text-error');
+                    this.classList.add('bg-transparent', 'border-outline-variant/20', 'text-on-surface-variant');
+                    icon.style.fontVariationSettings = "'FILL' 0";
+                }
+            });
+
+            // Photo Upload
+            const uploadInput = document.getElementById('image-upload-input');
+            const previewContainer = document.getElementById('image-preview-container');
+            const previewElement = document.getElementById('image-preview-element');
+
+            document.getElementById('btn-trigger-upload').addEventListener('click', () => uploadInput.click());
+
+            uploadInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const img = new Image();
+                    img.onload = function() {
+                        const canvas = document.createElement('canvas');
+                        let width = img.width;
+                        let height = img.height;
+                        const MAX_DIMENSION = 800; 
+
+                        if (width > height && width > MAX_DIMENSION) {
+                            height *= MAX_DIMENSION / width;
+                            width = MAX_DIMENSION;
+                        } else if (height > MAX_DIMENSION) {
+                            width *= MAX_DIMENSION / height;
+                            height = MAX_DIMENSION;
+                        }
+
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+
+                        currentAttachedImage = canvas.toDataURL('image/jpeg', 0.7);
+                        previewElement.src = currentAttachedImage;
+                        previewContainer.classList.remove('hidden');
+                    };
+                    img.src = event.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+
+            document.getElementById('btn-remove-image').addEventListener('click', () => {
+                currentAttachedImage = null;
+                previewContainer.classList.add('hidden');
+                previewElement.src = "";
+                uploadInput.value = "";
+            });
+
+            document.getElementById('entry-body').addEventListener('input', function() {
+                this.style.height = '';
+                this.style.height = this.scrollHeight + 'px';
+            });
+
+            // Utilities
+            function getOrdinal(n) {
+                const s = ["th", "st", "nd", "rd"], v = n % 100;
+                return n + (s[(v - 20) % 10] || s[v] || s[0]);
+            }
+
+            function updateDates() {
+                const now = new Date();
+                const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+                const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+                
+                const currentDate = `${months[now.getMonth()]} ${now.getDate()}, ${now.getFullYear()}`;
+                const currentTime = formatTime(now);
+
+                // Update Mobile & Desktop Headers seamlessly
+                const headerFull = document.getElementById('global-header-full');
+                const headerTime = document.getElementById('global-header-time');
+                if(headerFull) headerFull.textContent = `${currentDate} • ${currentTime}`;
+                if(headerTime) headerTime.textContent = currentTime;
+
+                document.getElementById('feed-hero-month').textContent = currentDate;
+                document.getElementById('compose-live-date').textContent = `${days[now.getDay()]}, ${months[now.getMonth()]} ${getOrdinal(now.getDate())}`;
+
+                document.getElementById('draft-time').textContent = `Draft saved at ${currentTime}`;
+            }
+            updateDates(); setInterval(updateDates, 60000);
+
+            document.getElementById('btn-get-location').addEventListener('click', () => {
+                const locText = document.getElementById('location-text');
+                locText.textContent = "Locating...";
+                if (navigator.geolocation) {
+                    navigator.geolocation.getCurrentPosition(async pos => {
+                        try {
+                            const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${pos.coords.latitude}&lon=${pos.coords.longitude}`);
+                            const data = await res.json();
+                            const cleanLoc = `${data.address.city || data.address.town || data.address.county || "Unknown"}, ${data.address.country || ""}`;
+                            locText.textContent = cleanLoc;
+                        } catch (e) { locText.textContent = "Location"; }
+                    }, () => { locText.textContent = "Location"; });
+                } else { locText.textContent = "Location"; }
+            });
+
+            // Save Entry
+            document.getElementById('btn-save-entry').addEventListener('click', () => {
+                const title = document.getElementById('entry-title').value;
+                const body = document.getElementById('entry-body').value;
+                let loc = document.getElementById('location-text').textContent;
+                
+                if (!body.trim() && !currentAttachedImage) return alert("Write something or add a photo first.");
+
+                const invalidLocs = ["location", "locating...", "denied", "error", "unsupported"];
+                if (invalidLocs.some(invalid => loc.toLowerCase().includes(invalid))) { loc = ""; }
+
+                diaryEntries.unshift({
+                    id: Date.now().toString(),
+                    title: title || "Untitled Moment",
+                    content: body,
+                    location: loc,
+                    isSpecial: isCurrentEntrySpecial,
+                    image: currentAttachedImage,
+                    timestamp: new Date().toISOString()
+                });
+                
+                try {
+                    localStorage.setItem(lsKey, JSON.stringify(diaryEntries));
+                } catch(e) {
+                    alert("Storage full! Try deleting entries or attaching smaller photos.");
+                    diaryEntries.shift();
+                    return;
+                }
+
+                document.getElementById('entry-title').value = '';
+                document.getElementById('entry-body').value = '';
+                document.getElementById('location-text').textContent = 'Add Location';
+                document.getElementById('btn-remove-image').click();
+                
+                isCurrentEntrySpecial = false;
+                const specialBtn = document.getElementById('btn-toggle-special');
+                specialBtn.classList.remove('bg-[#fcf2ea]', 'border-error/30', 'text-error');
+                specialBtn.classList.add('bg-transparent', 'border-outline-variant/20', 'text-on-surface-variant');
+                specialBtn.querySelector('.material-symbols-outlined').style.fontVariationSettings = "'FILL' 0";
+                
+                document.getElementById('btn-close-compose').click();
+                renderFeed();
+                renderCalendar();
+            });
+
+            // 10. Full Reading View
+            const modalRead = document.getElementById('modal-read-entry');
+
+            function triggerFullEntryOpen(id) {
+                const entry = diaryEntries.find(e => e.id === id);
+                if(!entry) return;
+                currentViewingId = id;
+
+                const date = new Date(entry.timestamp);
+                const format = `${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][date.getDay()]}, ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][date.getMonth()]} ${date.getDate()}, ${date.getFullYear()} at ${formatTime(date)}`;
+                
+                document.getElementById('read-date').textContent = format;
+                document.getElementById('read-title').textContent = entry.title;
+                document.getElementById('read-content').textContent = entry.content;
+                
+                const badge = document.getElementById('read-special-badge');
+                if(entry.isSpecial) badge.classList.remove('hidden');
+                else badge.classList.add('hidden');
+
+                const readImage = document.getElementById('read-image');
+                if(entry.image) {
+                    readImage.src = entry.image;
+                    readImage.classList.remove('hidden');
+                } else {
+                    readImage.classList.add('hidden');
+                    readImage.src = "";
+                }
+
+                let tagsHtml = '';
+                if(entry.location) tagsHtml += `<span class="px-6 py-2 bg-surface-container-highest rounded-full text-sm font-label text-on-surface-variant flex items-center gap-2"><span class="material-symbols-outlined text-[16px]">location_on</span>${entry.location}</span>`;
+                document.getElementById('read-tags').innerHTML = tagsHtml;
+
+                modalRead.classList.remove('hidden');
+                fabContainer.classList.add('hidden');
+                document.getElementById('global-bottom-nav').classList.add('hidden');
+                setTimeout(() => modalRead.classList.remove('opacity-0'), 10);
+            }
+
+            document.getElementById('btn-close-read').addEventListener('click', () => {
+                modalRead.classList.add('opacity-0');
+                setTimeout(() => modalRead.classList.add('hidden'), 300);
+                fabContainer.classList.remove('hidden');
+                document.getElementById('global-bottom-nav').classList.remove('hidden');
+                currentViewingId = null;
+            });
+
+            document.getElementById('btn-delete-entry').addEventListener('click', () => {
+                if(confirm("Delete this memory forever?")) {
+                    diaryEntries = diaryEntries.filter(e => e.id !== currentViewingId);
+                    localStorage.setItem(lsKey, JSON.stringify(diaryEntries));
+                    document.getElementById('btn-close-read').click();
+                    renderFeed();
+                    renderCalendar();
+                }
+            });
+
+            document.addEventListener('click', (e) => {
+                const card = e.target.closest('.entry-clickable');
+                if(card) {
+                    const id = card.getAttribute('data-id');
+                    if(id) triggerFullEntryOpen(id);
+                }
+                
+                const deleteBtn = e.target.closest('.btn-delete-card');
+                if(deleteBtn) {
+                    e.stopPropagation();
+                    const id = deleteBtn.getAttribute('data-id');
+                    if(confirm("Delete this memory forever?")) {
+                        diaryEntries = diaryEntries.filter(e => e.id !== id);
+                        localStorage.setItem(lsKey, JSON.stringify(diaryEntries));
+                        renderFeed();
+                        renderCalendar();
+                        document.getElementById('search-input').dispatchEvent(new Event('input'));
+                    }
+                }
+            });
+
+            // Render Feed
+            function renderFeed() {
+                const grid = document.getElementById('journal-entries-grid');
+                if (diaryEntries.length === 0) {
+                    grid.innerHTML = `<div class="md:col-span-12 text-center w-full p-16 bg-surface-container-high rounded-3xl border border-outline-variant/10 shadow-sm"><p class="font-headline italic text-3xl">Your archive is empty. Tap + to begin.</p></div>`;
+                    return;
+                }
+                
+                let html = '';
+                diaryEntries.forEach((entry, i) => {
+                    const date = new Date(entry.timestamp);
+                    const format = `${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][date.getDay()]}, ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][date.getMonth()]} ${date.getDate()} • ${formatTime(date)}`;
+                    
+                    let colSpan = "md:col-span-6 lg:col-span-4";
+                    let bg = "bg-surface-container-high";
+                    let mt = "";
+
+                    const pattern = i % 4;
+                    if (pattern === 0) {
+                        colSpan = "md:col-span-12 lg:col-span-8";
+                        bg = "bg-surface-container-low";
+                    } else if (pattern === 1) {
+                        colSpan = "md:col-span-6 lg:col-span-4";
+                    } else if (pattern === 2) {
+                        colSpan = "md:col-span-6 lg:col-span-5";
+                        mt = "lg:mt-16"; 
+                    } else if (pattern === 3) {
+                        colSpan = "md:col-span-12 lg:col-span-7";
+                        bg = "bg-[#fcf2ea]"; 
+                    }
+
+                    const specialIcon = entry.isSpecial ? `<span class="material-symbols-outlined text-[14px] text-error ml-2" style="font-variation-settings: 'FILL' 1;">favorite</span>` : '';
+                    const locString = entry.location ? ` • ${entry.location}` : '';
+                    
+                    let imgHtml = '';
+                    if (entry.image && pattern === 0) {
+                        imgHtml = `<div class="w-full h-64 lg:h-96 mb-8 rounded-2xl overflow-hidden"><img src="${entry.image}" class="w-full h-full object-cover grayscale-[10%] sepia-[5%]"></div>`;
+                    } else if (entry.image) {
+                        imgHtml = `<span class="material-symbols-outlined text-[16px] text-outline ml-3" title="Contains Photo">image</span>`;
+                    }
+
+                    html += `
+                    <div class="relative w-full flex-1 group card-hover rounded-3xl ${bg} border border-outline-variant/5 ${colSpan} ${mt}">
+                        <button class="btn-delete-card absolute top-6 right-6 z-20 p-3 rounded-full bg-surface-container-lowest/80 backdrop-blur-sm shadow-sm text-on-surface-variant hover:text-error opacity-0 group-hover:opacity-100 transition-all duration-300 transform scale-95 hover:scale-105" data-id="${entry.id}" title="Delete Entry">
+                            <span class="material-symbols-outlined text-xl">delete</span>
+                        </button>
+
+                        <div class="entry-clickable p-8 lg:p-12 w-full h-full cursor-pointer flex flex-col" data-id="${entry.id}">
+                            ${pattern === 0 ? imgHtml : ''}
+                            <span class="font-label text-xs lg:text-sm uppercase tracking-widest text-on-surface-variant flex items-center mb-6">${format}${locString} ${specialIcon} ${pattern !== 0 ? imgHtml : ''}</span>
+                            <h3 class="font-headline text-4xl md:text-5xl lg:text-6xl mb-6 text-on-surface italic leading-tight">${entry.title}</h3>
+                            <p class="font-body text-xl text-on-surface-variant leading-relaxed line-clamp-4 whitespace-pre-wrap flex-grow">${entry.content}</p>
+                            <div class="mt-8 flex items-center text-primary font-label text-xs uppercase tracking-widest font-bold group-hover:underline">
+                                Read Entry <span class="material-symbols-outlined text-[16px] ml-1">arrow_forward</span>
+                            </div>
+                        </div>
+                    </div>`;
+                });
+                grid.innerHTML = html;
+            }
+
+            function renderCalendar() {
+                const grid = document.getElementById('calendar-grid');
+                let html = `
+                    <div class="font-label text-[10px] uppercase tracking-[0.2em] text-outline pb-2">Sun</div>
+                    <div class="font-label text-[10px] uppercase tracking-[0.2em] text-outline pb-2">Mon</div>
+                    <div class="font-label text-[10px] uppercase tracking-[0.2em] text-outline pb-2">Tue</div>
+                    <div class="font-label text-[10px] uppercase tracking-[0.2em] text-outline pb-2">Wed</div>
+                    <div class="font-label text-[10px] uppercase tracking-[0.2em] text-outline pb-2">Thu</div>
+                    <div class="font-label text-[10px] uppercase tracking-[0.2em] text-outline pb-2">Fri</div>
+                    <div class="font-label text-[10px] uppercase tracking-[0.2em] text-outline pb-2">Sat</div>
+                `;
+                
+                const now = new Date();
+                const year = now.getFullYear();
+                const month = now.getMonth();
+                const firstDay = new Date(year, month, 1).getDay();
+                const totalDays = new Date(year, month + 1, 0).getDate();
+
+                for(let i = 0; i < firstDay; i++) { html += `<div class="h-12 w-12 mx-auto"></div>`; }
+
+                for(let i = 1; i <= totalDays; i++) {
+                    const matchingEntry = diaryEntries.find(e => {
+                        const eDate = new Date(e.timestamp);
+                        return eDate.getDate() === i && eDate.getMonth() === month && eDate.getFullYear() === year;
+                    });
+
+                    let indicator = '';
+                    if (matchingEntry) {
+                        indicator = matchingEntry.isSpecial 
+                            ? `<span class="material-symbols-outlined text-[10px] text-error mt-1" style="font-variation-settings: 'FILL' 1;">favorite</span>`
+                            : `<div class="w-1.5 h-1.5 rounded-full bg-secondary mt-1"></div>`;
+                    }
+
+                    const clickAttr = matchingEntry ? `data-id="${matchingEntry.id}"` : '';
+                    const clickClass = matchingEntry ? `cal-entry-clickable hover:bg-secondary-container/40 cursor-pointer` : `hover:bg-surface-container-high`;
+                    
+                    html += `
+                    <div class="h-14 w-14 lg:h-16 lg:w-16 mx-auto flex flex-col items-center justify-center relative group rounded-2xl hover:-translate-y-1 transition-all duration-300 ${clickClass}" ${clickAttr}>
+                        <span class="font-headline italic text-2xl group-hover:text-secondary">${i}</span>
+                        ${indicator}
+                    </div>`;
+                }
+                grid.innerHTML = html;
+
+                document.querySelectorAll('.cal-entry-clickable').forEach(day => {
+                    day.addEventListener('click', function() {
+                        const id = this.getAttribute('data-id');
+                        if(id) {
+                            const entry = diaryEntries.find(e => e.id === id);
+                            const previewBox = document.getElementById('calendar-preview');
+                            previewBox.innerHTML = `
+                                <div class="entry-clickable absolute top-0 right-8 w-10 h-14 bg-secondary-container rounded-b-xl flex items-center justify-center shadow-sm cursor-pointer hover:h-16 transition-all" data-id="${entry.id}" title="Read Full Entry">
+                                    <span class="material-symbols-outlined text-secondary scale-90" style="font-variation-settings: 'FILL' 1;">star</span>
+                                </div>
+                                <div class="mb-6">
+                                    <span class="entry-clickable font-label text-[10px] uppercase tracking-widest text-secondary font-bold cursor-pointer hover:underline" data-id="${entry.id}">Read Full Entry &rarr;</span>
+                                    <h3 class="font-headline italic text-4xl mt-3 text-on-surface line-clamp-1">${entry.title}</h3>
+                                </div>
+                                <p class="font-body text-base leading-relaxed text-on-surface-variant line-clamp-6 whitespace-pre-wrap">${entry.content}</p>
+                            `;
+                        }
+                    });
+                });
+            }
+
+            document.getElementById('search-input').addEventListener('input', (e) => {
+                const q = e.target.value.toLowerCase();
+                const container = document.getElementById('search-results-container');
+                if (!q) return container.innerHTML = '<p class="font-headline italic text-xl text-on-surface-variant">Begin typing to uncover past entries...</p>';
+                
+                const results = diaryEntries.filter(entry => entry.title.toLowerCase().includes(q) || entry.content.toLowerCase().includes(q));
+                if (results.length === 0) return container.innerHTML = '<p class="font-headline italic text-xl text-on-surface-variant">No memories found for that query.</p>';
+                
+                container.innerHTML = results.map(entry => `
+                    <div class="relative w-full group card-hover rounded-2xl bg-surface-container-high border border-outline-variant/5">
+                        <button class="btn-delete-card absolute top-6 right-6 z-20 p-3 rounded-full bg-surface-container-lowest/80 backdrop-blur-sm shadow-sm text-on-surface-variant hover:text-error opacity-0 group-hover:opacity-100 transition-all duration-300 transform scale-95 hover:scale-105" data-id="${entry.id}" title="Delete Entry">
+                            <span class="material-symbols-outlined text-xl">delete</span>
+                        </button>
+                        <div class="entry-clickable p-8 lg:p-12 cursor-pointer flex flex-col" data-id="${entry.id}">
+                            <h3 class="font-headline text-3xl mb-4 text-on-surface italic">${entry.title}</h3>
+                            <p class="font-body text-lg text-on-surface-variant line-clamp-2 whitespace-pre-wrap">${entry.content}</p>
+                        </div>
+                    </div>
+                `).join('');
+            });
+
+            updateDates();
+            renderFeed();
+            renderCalendar();
+        });
+    </script>
+</body>
+</html>
